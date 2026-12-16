@@ -5,16 +5,8 @@ const nextConfig = {
   async redirects() {
     return [{ source: '/demo-premium', destination: '/portal-crecimiento', permanent: true }];
   },
-  async rewrites() {
-    const apiBase =
-      process.env.CLEEXS_API_PROXY_TARGET || 'https://cleexsapi-production.up.railway.app';
-    return [
-      {
-        source: '/proxy-api/:path*',
-        destination: `${apiBase.replace(/\/$/, '')}/:path*`,
-      },
-    ];
-  },
+  // /proxy-api lo atiende src/app/proxy-api/[[...path]]/route.ts en cada request.
+  // Un rewrite externo se congela en el build y no ve CLEEXS_API_PROXY_TARGET de runtime.
   async headers() {
     return [
       {

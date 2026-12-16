@@ -197,6 +197,6 @@ export const config = {
     /*
      * Match all paths except static files and api.
      */
-    '/((?!_next/static|_next/image|favicon.ico|api|borrador/).*)',
+    '/((?!_next/static|_next/image|favicon.ico|api|proxy-api|borrador/).*)',
   ],
 };
