@@ -181,7 +181,30 @@ export function middleware(request: NextRequest) {
   const adminRedirect = adminLoginRedirect(request);
   if (adminRedirect) return adminRedirect;
 
-  const host = request.headers.get('host') || request.nextUrl.hostname || '';
+  const host = (request.headers.get('host') || request.nextUrl.hostname || '').split(':')[0];
+
+  // admin.cleexs.net → panel interno (raíz = login)
+  if (host === 'admin.cleexs.net') {
+    if (pathname === '/' || pathname === '') {
+      const url = request.nextUrl.clone();
+      url.pathname = '/admin/login';
+      return NextResponse.redirect(url);
+    }
+    const allowed =
+      pathname.startsWith('/admin') ||
+      pathname.startsWith('/api/admin-ui') ||
+      pathname.startsWith('/proxy-api') ||
+      pathname.startsWith('/_next') ||
+      pathname === '/favicon.ico' ||
+      pathname === '/favicon.png' ||
+      pathname === '/CleexsLogo.png';
+    if (!allowed) {
+      const url = request.nextUrl.clone();
+      url.pathname = '/admin/login';
+      url.search = '';
+      return NextResponse.redirect(url);
+    }
+  }
 
   // Subdominio solo para pruebas: raíz y todo lo no permitido → /diagnostico/crear
   if (PUBLIC_TEST_HOST && host === PUBLIC_TEST_HOST) {
