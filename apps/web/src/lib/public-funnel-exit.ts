@@ -23,6 +23,12 @@ export function exitPublicFunnelToMarketingSite(): void {
   window.location.assign(CLEEXS_MARKETING_URL);
 }
 
+/** Reinicio del funnel → formulario, sin pasar por cleexs.net (evita el salto home → app). */
+export function exitPublicFunnelToDiagnosticCreate(): void {
+  if (typeof window === 'undefined') return;
+  window.location.assign('/diagnostico/crear');
+}
+
 /** Botón «atrás» del navegador en pantalla de error del funnel → cleexs.net (no `/diagnostico/crear`). */
 export function usePublicFunnelBackToMarketing(enabled = true): void {
   useEffect(() => {
@@ -32,6 +38,22 @@ export function usePublicFunnelBackToMarketing(enabled = true): void {
 
     const onPopState = () => {
       exitPublicFunnelToMarketingSite();
+    };
+
+    window.addEventListener('popstate', onPopState);
+    return () => window.removeEventListener('popstate', onPopState);
+  }, [enabled]);
+}
+
+/** En error de reporte: atrás del navegador → `/diagnostico/crear` (directo, sin marketing). */
+export function usePublicFunnelBackToDiagnosticCreate(enabled = true): void {
+  useEffect(() => {
+    if (!enabled || typeof window === 'undefined') return;
+
+    window.history.pushState({ cleexsPublicFunnel: true }, '', window.location.href);
+
+    const onPopState = () => {
+      exitPublicFunnelToDiagnosticCreate();
     };
 
     window.addEventListener('popstate', onPopState);

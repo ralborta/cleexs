@@ -6,7 +6,9 @@ import { createPortal } from 'react-dom';
 import { publicDiagnosticApi, type PublicDiagnostic } from '@/lib/api';
 import { getOrCreateCleexsVisitorId } from '@/lib/cleexs-visitor-id';
 import {
+  exitPublicFunnelToDiagnosticCreate,
   exitPublicFunnelToMarketingSite,
+  usePublicFunnelBackToDiagnosticCreate,
   usePublicFunnelBackToMarketing,
   useTrapBrowserBack,
 } from '@/lib/public-funnel-exit';
@@ -160,8 +162,9 @@ function VerificandoContent() {
 
   const reportGenerationFailed =
     Boolean(error) || String(diagnostic?.status ?? '').trim().toLowerCase() === 'failed';
-  /** Solo en pantalla de error: atrás del navegador → cleexs.net (no `/diagnostico/crear`). */
-  usePublicFunnelBackToMarketing(reportGenerationFailed || !diagnosticId);
+  /** Error: atrás → `/diagnostico/crear` directo. Flujo normal sin id: marketing. */
+  usePublicFunnelBackToDiagnosticCreate(reportGenerationFailed);
+  usePublicFunnelBackToMarketing(!reportGenerationFailed && !diagnosticId);
 
   const [handoff, setHandoff] = useState<'no' | 'leaving'>('no');
   const [visibleStepCards, setVisibleStepCards] = useState(3);
@@ -693,7 +696,7 @@ function VerificandoContent() {
 
   const handleRetryReport = useCallback(async () => {
     if (!diagnosticId) {
-      exitPublicFunnelToMarketingSite();
+      exitPublicFunnelToDiagnosticCreate();
       return;
     }
     setRetryLoading(true);
@@ -959,8 +962,8 @@ function VerificandoContent() {
     return (
       <DiagnosticReportErrorPanel
         detail="No encontramos el identificador del diagnóstico."
-        onRetry={exitPublicFunnelToMarketingSite}
-        onBack={exitPublicFunnelToMarketingSite}
+        onRetry={exitPublicFunnelToDiagnosticCreate}
+        onBack={exitPublicFunnelToDiagnosticCreate}
       />
     );
   }
@@ -980,7 +983,7 @@ function VerificandoContent() {
         detail={diagnosticReportErrorDetail(error)}
         loading={retryLoading}
         onRetry={handleRetryReport}
-        onBack={exitPublicFunnelToMarketingSite}
+        onBack={exitPublicFunnelToDiagnosticCreate}
       />
     );
   }
