@@ -160,6 +160,21 @@ export function middleware(request: NextRequest) {
   if (marketingRedirect) return marketingRedirect;
 
   const pathname = request.nextUrl.pathname;
+
+  // Home cleexs.net manda a /diagnostico/crear?q=… → saltar el formulario y arrancar.
+  if (pathname === '/diagnostico/crear' || pathname === '/diagnostico/crear/') {
+    const sp = request.nextUrl.searchParams;
+    const manual = sp.get('manual') === '1';
+    const q = (sp.get('q') || '').trim();
+    const url = (sp.get('url') || '').trim();
+    const hasUrl = Boolean(url || (q && q.includes('.') && !/\s/.test(q)));
+    if (!manual && hasUrl) {
+      const target = request.nextUrl.clone();
+      target.pathname = '/diagnostico/start';
+      return NextResponse.redirect(target);
+    }
+  }
+
   const roleRedirect = adminRoleGuard(request);
   if (roleRedirect) return roleRedirect;
 
