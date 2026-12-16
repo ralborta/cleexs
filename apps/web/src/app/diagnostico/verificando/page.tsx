@@ -6,9 +6,7 @@ import { createPortal } from 'react-dom';
 import { publicDiagnosticApi, type PublicDiagnostic } from '@/lib/api';
 import { getOrCreateCleexsVisitorId } from '@/lib/cleexs-visitor-id';
 import {
-  exitPublicFunnelToDiagnosticCreate,
   exitPublicFunnelToMarketingSite,
-  usePublicFunnelBackToDiagnosticCreate,
   usePublicFunnelBackToMarketing,
   useTrapBrowserBack,
 } from '@/lib/public-funnel-exit';
@@ -162,9 +160,8 @@ function VerificandoContent() {
 
   const reportGenerationFailed =
     Boolean(error) || String(diagnostic?.status ?? '').trim().toLowerCase() === 'failed';
-  /** Error: atrás → `/diagnostico/crear` directo. Flujo normal sin id: marketing. */
-  usePublicFunnelBackToDiagnosticCreate(reportGenerationFailed);
-  usePublicFunnelBackToMarketing(!reportGenerationFailed && !diagnosticId);
+  /** Error o sin id: atrás / inicio → home marketing (cleexs.net), no el formulario de la app. */
+  usePublicFunnelBackToMarketing(reportGenerationFailed || !diagnosticId);
 
   const [handoff, setHandoff] = useState<'no' | 'leaving'>('no');
   const [visibleStepCards, setVisibleStepCards] = useState(3);
@@ -696,7 +693,7 @@ function VerificandoContent() {
 
   const handleRetryReport = useCallback(async () => {
     if (!diagnosticId) {
-      exitPublicFunnelToDiagnosticCreate();
+      exitPublicFunnelToMarketingSite();
       return;
     }
     setRetryLoading(true);
@@ -962,8 +959,8 @@ function VerificandoContent() {
     return (
       <DiagnosticReportErrorPanel
         detail="No encontramos el identificador del diagnóstico."
-        onRetry={exitPublicFunnelToDiagnosticCreate}
-        onBack={exitPublicFunnelToDiagnosticCreate}
+        onRetry={exitPublicFunnelToMarketingSite}
+        onBack={exitPublicFunnelToMarketingSite}
       />
     );
   }
@@ -983,7 +980,7 @@ function VerificandoContent() {
         detail={diagnosticReportErrorDetail(error)}
         loading={retryLoading}
         onRetry={handleRetryReport}
-        onBack={exitPublicFunnelToDiagnosticCreate}
+        onBack={exitPublicFunnelToMarketingSite}
       />
     );
   }

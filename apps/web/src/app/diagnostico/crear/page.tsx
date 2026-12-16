@@ -214,7 +214,8 @@ export default function CrearDiagnosticoPage() {
     setError('Inicio automático cancelado. Podés continuar manualmente.');
   }
 
-  if (autostart && hasAutostartUrl && !error && (autoStartRunning || loading)) {
+  // Desde cleexs.net (?q= / ?url=): nunca mostrar el formulario; saltar a verificando.
+  if (autostart && hasAutostartUrl && !error) {
     return (
       <main className="min-h-[calc(100vh-72px)] bg-slate-100 px-6 py-16">
         <div className="mx-auto max-w-lg">
@@ -232,11 +233,13 @@ export default function CrearDiagnosticoPage() {
                   Procesando datos...
                 </div>
               </div>
-              <div className="flex justify-center">
-                <Button type="button" variant="outline" onClick={cancelAutostart}>
-                  Cancelar y continuar manualmente
-                </Button>
-              </div>
+              {(autoStartRunning || loading) ? (
+                <div className="flex justify-center">
+                  <Button type="button" variant="outline" onClick={cancelAutostart}>
+                    Cancelar y continuar manualmente
+                  </Button>
+                </div>
+              ) : null}
             </CardContent>
           </Card>
         </div>
