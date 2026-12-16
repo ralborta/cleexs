@@ -17,6 +17,7 @@ import {
 const PUBLIC_PATHS = [
   '/',
   '/diagnostico/crear',
+  '/diagnostico/start',
   '/diagnostico/verificando',
   '/diagnostico/onboarding-preview',
   '/ver-resultado',
@@ -55,7 +56,13 @@ function marketingToAppRedirect(request: NextRequest): NextResponse | null {
 
 /** Rutas permitidas cuando se accede desde el subdominio de pruebas (solo esa página + flujo resultado) */
 function isAllowedOnPublicTestHost(pathname: string): boolean {
-  if (pathname === '/' || pathname === '/diagnostico/crear' || pathname === '/prueba-gratuita') return true;
+  if (
+    pathname === '/' ||
+    pathname === '/diagnostico/crear' ||
+    pathname === '/diagnostico/start' ||
+    pathname === '/prueba-gratuita'
+  )
+    return true;
   if (pathname === '/planes') return true;
   if (pathname.startsWith('/diagnostico/verificando')) return true;
   if (pathname.startsWith('/diagnostico/onboarding-preview')) return true;
@@ -165,6 +172,7 @@ export function middleware(request: NextRequest) {
   if (PUBLIC_TEST_HOST && host === PUBLIC_TEST_HOST) {
     const allowed =
       pathname === '/diagnostico/crear' ||
+      pathname === '/diagnostico/start' ||
       pathname === '/prueba-gratuita' ||
       pathname === '/planes' ||
       pathname.startsWith('/diagnostico/verificando') ||

@@ -214,32 +214,53 @@ export default function CrearDiagnosticoPage() {
     setError('Inicio automático cancelado. Podés continuar manualmente.');
   }
 
-  // Desde cleexs.net (?q= / ?url=): nunca mostrar el formulario; saltar a verificando.
-  if (autostart && hasAutostartUrl && !error) {
+  // Desde cleexs.net (?q= / ?url=): nunca el formulario de URL (imagen 2); loading o error+reintento.
+  if (autostart && hasAutostartUrl && manualParam !== '1') {
     return (
       <main className="min-h-[calc(100vh-72px)] bg-slate-100 px-6 py-16">
         <div className="mx-auto max-w-lg">
           <Card className="border border-slate-200/80 bg-white shadow-lg shadow-slate-200/50">
             <CardHeader className="text-center pb-2">
-              <CardTitle className="text-2xl">Iniciando diagnóstico</CardTitle>
+              <CardTitle className="text-2xl">
+                {error ? 'No pudimos iniciar el diagnóstico' : 'Iniciando diagnóstico'}
+              </CardTitle>
               <CardDescription>
-                Estamos preparando tu corrida y en breve te llevamos a la pantalla de verificación.
+                {error
+                  ? error
+                  : 'Estamos preparando tu corrida y en breve te llevamos a la pantalla de verificación.'}
               </CardDescription>
             </CardHeader>
             <CardContent className="space-y-4 py-8">
-              <div className="flex items-center justify-center">
-                <div className="inline-flex items-center gap-2 text-sm text-slate-600">
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                  Procesando datos...
+              {!error ? (
+                <div className="flex items-center justify-center">
+                  <div className="inline-flex items-center gap-2 text-sm text-slate-600">
+                    <Loader2 className="h-4 w-4 animate-spin" />
+                    Procesando datos...
+                  </div>
                 </div>
-              </div>
-              {(autoStartRunning || loading) ? (
-                <div className="flex justify-center">
+              ) : null}
+              <div className="flex flex-col items-center gap-2">
+                {error ? (
+                  <Button
+                    type="button"
+                    className="w-full max-w-xs"
+                    disabled={loading}
+                    onClick={() => {
+                      autoStartTriggered.current = false;
+                      setError(null);
+                      setAutoStartRunning(true);
+                      void startDiagnostic(brandName || '', url || urlParam || qParam, true);
+                    }}
+                  >
+                    {loading ? 'Reintentando…' : 'Volver a intentarlo'}
+                  </Button>
+                ) : null}
+                {(autoStartRunning || loading) && !error ? (
                   <Button type="button" variant="outline" onClick={cancelAutostart}>
                     Cancelar y continuar manualmente
                   </Button>
-                </div>
-              ) : null}
+                ) : null}
+              </div>
             </CardContent>
           </Card>
         </div>

@@ -897,7 +897,7 @@ body.elementor-template-canvas {
 
   <script>
   (function () {
-    var APP = 'https://app.cleexs.net/diagnostico/crear';
+    var APP = 'https://app.cleexs.net/diagnostico/start';
     var STORAGE_KEY = 'cleexs_diagnostic_attribution';
 
     function attributionFromReferrer() {
@@ -980,6 +980,7 @@ body.elementor-template-canvas {
       var params = new URLSearchParams();
       appendAttribution(params);
       params.set('q', valor);
+      params.set('autostart', '1');
       window.location.href = APP + '?' + params.toString();
     }
 

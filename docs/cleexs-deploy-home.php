@@ -885,7 +885,7 @@ $html = <<<'CLEEXS_HOME'
   -->
   <script>
   (function () {
-    var APP = 'https://app.cleexs.net/diagnostico/crear';
+    var APP = 'https://app.cleexs.net/diagnostico/start';
     var STORAGE_KEY = 'cleexs_diagnostic_attribution';
 
     function attributionFromReferrer() {
