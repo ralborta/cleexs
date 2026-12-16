@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { resolveProxyApiTarget, type ProxyApiEnv } from '@/lib/proxy-api-target';
+import { proxyResponseBody, resolveProxyApiTarget, type ProxyApiEnv } from '@/lib/proxy-api-target';
 
 export const dynamic = 'force-dynamic';
 export const runtime = 'nodejs';
@@ -14,7 +14,9 @@ const REQUEST_HEADERS = [
   'referer',
   'user-agent',
   'x-admin-secret',
+  'x-cleexs-channel-key',
   'x-cron-secret',
+  'x-visitor-id',
 ];
 
 const RESPONSE_HEADERS = ['content-type', 'content-disposition', 'cache-control', 'location'];
@@ -78,7 +80,8 @@ async function proxy(request: Request): Promise<NextResponse> {
     }
   }
 
-  const body = method === 'HEAD' ? null : await upstream.arrayBuffer();
+  const raw = await upstream.arrayBuffer();
+  const body = proxyResponseBody(method, upstream.status, raw);
   return new NextResponse(body, { status: upstream.status, headers: responseHeaders });
 }
 

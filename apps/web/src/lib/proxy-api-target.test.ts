@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { resolveProxyApiTarget } from './proxy-api-target';
+import { proxyResponseBody, resolveProxyApiTarget } from './proxy-api-target';
 
 const REQUEST = 'https://cleexs-web.example/proxy-api/api/reports/platform-dashboard?brand=1';
 
@@ -56,6 +56,18 @@ test('un .. en la URL no sale del origen del API', () => {
     CLEEXS_API_PROXY_TARGET: 'http://cleexs_api:8080',
   });
   assert.equal(protocolRelative.ok, false);
+});
+
+test('204, 205 y 304 no llevan cuerpo; el resto sí', () => {
+  const empty = new ArrayBuffer(0);
+  const payload = new TextEncoder().encode('ok').buffer;
+  assert.equal(proxyResponseBody('DELETE', 204, empty), null);
+  assert.equal(proxyResponseBody('GET', 205, empty), null);
+  assert.equal(proxyResponseBody('GET', 304, empty), null);
+  assert.equal(proxyResponseBody('HEAD', 200, payload), null);
+  assert.equal(proxyResponseBody('GET', 200, payload), payload);
+  assert.doesNotThrow(() => new Response(proxyResponseBody('DELETE', 204, empty), { status: 204 }));
+  assert.throws(() => new Response(empty, { status: 204 }));
 });
 
 test('conserva un path base del destino', () => {

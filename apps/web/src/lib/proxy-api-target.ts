@@ -79,3 +79,14 @@ export function resolveProxyApiTarget(requestUrl: string, env: ProxyApiEnv): Pro
 
   return { ok: true, target: target.toString() };
 }
+
+/** 204, 205 y 304 no admiten cuerpo. Un ArrayBuffer vacío igual hace fallar Response. */
+export function proxyResponseBody(
+  method: string,
+  status: number,
+  raw: ArrayBuffer
+): ArrayBuffer | null {
+  if (method.toUpperCase() === 'HEAD') return null;
+  if (status === 204 || status === 205 || status === 304) return null;
+  return raw;
+}
